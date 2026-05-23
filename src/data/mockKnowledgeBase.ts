@@ -168,6 +168,11 @@ export function computeSimilarity(query: string, doc: KBDocumentExt): number {
   return Math.min(score, 1);
 }
 
+export interface ScoredDoc {
+  doc: KBDocumentExt;
+  score: number;
+}
+
 export function searchDocuments(query: string, docs: KBDocumentExt[], topK: number = 5): KBDocumentExt[] {
   if (!query.trim()) return [];
   const scored = docs.map((doc) => ({
@@ -179,6 +184,15 @@ export function searchDocuments(query: string, docs: KBDocumentExt[], topK: numb
     .sort((a, b) => b.score - a.score)
     .slice(0, topK)
     .map((s) => s.doc);
+}
+
+export function searchDocumentsWithScores(query: string, docs: KBDocumentExt[], topK: number = 8): ScoredDoc[] {
+  if (!query.trim()) return [];
+  return docs
+    .map((doc) => ({ doc, score: computeSimilarity(query, doc) }))
+    .filter((s) => s.score > 0.03)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, topK);
 }
 
 export { categories };

@@ -65,11 +65,11 @@ export default function VectorSpace({ documents, searchQuery, searchResults, sel
         }
 
         let size: number;
-        if (isSelected) size = 22;
-        else if (isNearby) size = 14;
-        else if (isResult) size = 11;
-        else if (isDimmed) size = 3;
-        else size = 6;
+        if (isSelected) size = 26;
+        else if (isNearby) size = 16;
+        else if (isResult) size = 13;
+        else if (isDimmed) size = 4;
+        else size = 8;
 
         data.push([
           doc.vector[0] + dx,
@@ -249,18 +249,23 @@ export default function VectorSpace({ documents, searchQuery, searchResults, sel
 
   return (
     <div className="relative">
-      <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-[0.025]" style={{ zIndex: 0 }}>
+      <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 0, opacity: 0.04 }}>
         <defs>
-          <pattern id="grid-dots" width="24" height="24" patternUnits="userSpaceOnUse">
-            <circle cx="12" cy="12" r="0.4" fill="#D4AF37" />
+          <pattern id="grid-dots" width="20" height="20" patternUnits="userSpaceOnUse">
+            <circle cx="10" cy="10" r="0.5" fill="#D4AF37" />
           </pattern>
+          <radialGradient id="bg-glow-1" cx="30%" cy="40%" r="35%">
+            <stop offset="0%" stopColor="#4FC3F7" stopOpacity="0.6" />
+            <stop offset="100%" stopColor="#4FC3F7" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id="bg-glow-2" cx="70%" cy="60%" r="30%">
+            <stop offset="0%" stopColor="#D4AF37" stopOpacity="0.4" />
+            <stop offset="100%" stopColor="#D4AF37" stopOpacity="0" />
+          </radialGradient>
         </defs>
         <rect width="100%" height="100%" fill="url(#grid-dots)" />
-        <radialGradient id="vignette" cx="50%" cy="50%" r="55%">
-          <stop offset="0%" stopColor="transparent" />
-          <stop offset="100%" stopColor="#0A0E14" stopOpacity="0.35" />
-        </radialGradient>
-        <rect width="100%" height="100%" fill="url(#vignette)" />
+        <rect width="100%" height="100%" fill="url(#bg-glow-1)" />
+        <rect width="100%" height="100%" fill="url(#bg-glow-2)" />
       </svg>
 
       <div className="flex items-center justify-between mb-1 relative z-10">
@@ -281,7 +286,7 @@ export default function VectorSpace({ documents, searchQuery, searchResults, sel
         )}
       </div>
 
-      <div ref={chartRef} className="w-full h-[240px] relative z-[1]" />
+      <div ref={chartRef} className="w-full h-[320px] relative z-[1]" />
 
       {/* Bottom legend */}
       <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1 relative z-10">

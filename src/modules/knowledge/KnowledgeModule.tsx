@@ -2,7 +2,7 @@ import { useState, useMemo, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Upload, RefreshCw, Sparkles, X, FileText, Zap, Database, Loader2, Link2, BookOpen, ArrowRight } from 'lucide-react';
 import { useAppContext } from '../../hooks/useAppContext';
-import { createKBDocuments, searchDocuments, type KBDocumentExt, clusterLabels } from '../../data/mockKnowledgeBase';
+import { createKBDocuments, searchDocumentsWithScores, type KBDocumentExt, clusterLabels, type ScoredDoc } from '../../data/mockKnowledgeBase';
 import VectorSpace from './VectorSpace';
 import { playSearchResult, playUploadSuccess, playClick } from '../../utils/sounds';
 
@@ -15,7 +15,7 @@ export default function KnowledgeModule() {
   const [documents] = useState<KBDocumentExt[]>(() => createKBDocuments());
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearching, setIsSearching] = useState(false);
-  const [searchResults, setSearchResults] = useState<KBDocumentExt[]>([]);
+  const [searchResults, setSearchResults] = useState<ScoredDoc[]>([]);
   const [selectedDoc, setSelectedDoc] = useState<KBDocumentExt | null>(null);
   const [showUpload, setShowUpload] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -45,7 +45,7 @@ export default function KnowledgeModule() {
   }, [selectedDoc, documents]);
 
   const results = useMemo(
-    () => (searchQuery.trim() ? searchResults : documents.slice(0, 8)),
+    () => (searchQuery.trim() ? searchResults : documents.slice(0, 8).map((doc) => ({ doc, score: 0 }))),
     [searchQuery, searchResults, documents]
   );
 
@@ -58,7 +58,7 @@ export default function KnowledgeModule() {
       }
       setIsSearching(true);
       const timer = setTimeout(() => {
-        const found = searchDocuments(query, documents, 8);
+        const found = searchDocumentsWithScores(query, documents, 8);
         setSearchResults(found);
         setIsSearching(false);
         if (found.length > 0) playSearchResult();
@@ -134,7 +134,7 @@ export default function KnowledgeModule() {
           <VectorSpace
             documents={documents}
             searchQuery={searchQuery}
-            searchResults={searchResults}
+            searchResults={searchResults.map((r) => r.doc)}
             selectedDoc={selectedDoc}
             nearbyDocs={nearbyDocs}
             onSelectDoc={setSelectedDoc}
@@ -150,7 +150,7 @@ export default function KnowledgeModule() {
           </h3>
           <div className="space-y-1.5">
             <AnimatePresence>
-              {results.map((doc, i) => {
+              {results.map(({ doc, score }, i) => {
                 const isSelected = selectedDoc?.id === doc.id;
                 const isNearby = nearbyDocs.some((n) => n.id === doc.id);
                 return (
@@ -177,9 +177,9 @@ export default function KnowledgeModule() {
                           <span>{doc.category}</span>
                           <span>·</span>
                           <span>{doc.updatedAt}</span>
-                          {searchQuery && searchResults.includes(doc) && (
+                          {searchQuery && score > 0 && (
                             <span className="text-diamond-gold font-medium">
-                              {(70 + Math.random() * 25).toFixed(0)}% 匹配
+                              {(score * 100).toFixed(0)}% 匹配
                             </span>
                           )}
                         </div>
