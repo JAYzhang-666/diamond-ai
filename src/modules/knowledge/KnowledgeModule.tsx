@@ -35,7 +35,7 @@ export default function KnowledgeModule() {
         setSearchResults(found);
         setIsSearching(false);
         if (found.length > 0) playSearchResult();
-      }, 400 + Math.random() * 300);
+      }, 120 + Math.random() * 150);
       return () => clearTimeout(timer);
     },
     [documents]
@@ -64,12 +64,12 @@ export default function KnowledgeModule() {
     <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -8 }}
-      transition={{ duration: 0.3, ease: 'easeOut' }}
-      className="p-6 flex gap-6 h-[calc(100vh-56px)] overflow-hidden"
+      exit={{ opacity: 0, y: -4 }}
+      transition={{ duration: 0.15, ease: 'easeOut' }}
+      className="p-6 flex gap-6 h-[calc(100vh-56px)] max-h-[calc(100vh-56px)]"
     >
       {/* 左侧：向量空间 + 搜索 + 结果 */}
-      <div className="flex-1 flex flex-col gap-5">
+      <div className="flex-1 flex flex-col gap-5 min-h-0">
         {/* 搜索栏 */}
         <div className="flex items-center gap-3">
           <div className="relative flex-1">
@@ -189,7 +189,7 @@ export default function KnowledgeModule() {
       </div>
 
       {/* 右侧：文档详情面板 */}
-      <div className="w-[340px] shrink-0">
+      <div className="w-[340px] shrink-0 overflow-y-auto">
         <AnimatePresence>
           {hoveredDoc ? (
             <motion.div

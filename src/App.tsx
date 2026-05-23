@@ -13,7 +13,7 @@ function AppContent() {
 
   return (
     <Layout>
-      <AnimatePresence mode="wait">
+      <AnimatePresence mode="sync">
         {currentTab === 'dashboard' && <DashboardModule key="dashboard" />}
         {currentTab === 'report' && <ReportModule key="report" />}
         {currentTab === 'assistant' && <AssistantModule key="assistant" />}

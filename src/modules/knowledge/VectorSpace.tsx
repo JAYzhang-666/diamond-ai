@@ -307,7 +307,7 @@ export default function VectorSpace({ documents, searchQuery, searchResults, hov
         ))}
       </div>
 
-      <div ref={chartRef} className="w-full h-[380px] relative z-[1]" />
+      <div ref={chartRef} className="w-full h-[240px] relative z-[1]" />
     </div>
   );
 }
