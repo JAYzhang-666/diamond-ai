@@ -9,7 +9,8 @@
       "Bash(npm install *)",
       "Bash(break)",
       "Bash(git rm *)",
-      "Bash(npx tsc *)"
+      "Bash(npx tsc *)",
+      "Bash(git *)"
     ]
   }
 }
