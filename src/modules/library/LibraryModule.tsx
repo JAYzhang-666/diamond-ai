@@ -57,7 +57,7 @@ export default function LibraryModule() {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -8 }}
-      transition={{ duration: 0.3, ease: 'easeOut' }}
+      transition={{ duration: 0.15, ease: 'easeOut' }}
       className="p-6 flex gap-6 h-[calc(100vh-56px)]"
     >
       {/* 左侧：筛选 + 目录 */}

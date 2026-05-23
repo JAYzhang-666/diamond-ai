@@ -35,7 +35,7 @@ export default function EventTimeline() {
                 initial={{ opacity: 0, x: 30, height: 0 }}
                 animate={{ opacity: 1, x: 0, height: 'auto' }}
                 exit={{ opacity: 0, x: -30 }}
-                transition={{ duration: 0.3 }}
+                transition={{ duration: 0.12 }}
                 className={`flex items-center gap-3 py-2.5 border-l-2 pl-3 ${
                   i < recentEvents.length - 1 ? 'border-b border-surface-border/50' : ''
                 } ${severityStyles[evt.severity]}`}

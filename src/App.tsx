@@ -1,7 +1,9 @@
+import { useState, useCallback } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { AppProvider } from './context/AppContext';
 import { useAppContext } from './hooks/useAppContext';
 import Layout from './components/layout/Layout';
+import SplashScreen from './components/shared/SplashScreen';
 import DashboardModule from './modules/dashboard/DashboardModule';
 import ReportModule from './modules/report/ReportModule';
 import AssistantModule from './modules/assistant/AssistantModule';
@@ -25,8 +27,12 @@ function AppContent() {
 }
 
 export default function App() {
+  const [showSplash, setShowSplash] = useState(true);
+  const handleSplashComplete = useCallback(() => setShowSplash(false), []);
+
   return (
     <AppProvider>
+      {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
       <AppContent />
     </AppProvider>
   );

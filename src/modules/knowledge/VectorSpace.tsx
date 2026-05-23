@@ -25,17 +25,42 @@ export default function VectorSpace({ documents, searchQuery, searchResults, sel
   useEffect(() => {
     if (!chartRef.current) return;
     if (!instRef.current) {
-      instRef.current = echarts.init(chartRef.current, 'dark');
+      instRef.current = echarts.init(chartRef.current, undefined, {
+        devicePixelRatio: window.devicePixelRatio || 1,
+      });
     }
     const inst = instRef.current;
 
-    // Query position
+    // Query anchor position
     const qx = 0.42 + Math.sin(searchQuery.length * 0.37) * 0.18;
     const qy = 0.48 + Math.cos(searchQuery.length * 0.37) * 0.12;
 
-    // Build scatter data
     const series: echarts.SeriesOption[] = [];
 
+    // ---- Background: cluster halo regions ----
+    const clusterCentroids: Record<string, [number, number]> = {};
+    for (const cluster of Object.keys(clusterLabels)) {
+      const docs = documents.filter((d) => d.cluster === cluster);
+      if (docs.length < 2) continue;
+      const cx = docs.reduce((s, d) => s + d.vector[0], 0) / docs.length;
+      const cy = docs.reduce((s, d) => s + d.vector[1], 0) / docs.length;
+      clusterCentroids[cluster] = [cx, cy];
+
+      const color = clusterColors[cluster];
+      // Subtle elliptical halo per cluster
+      series.push({
+        type: 'scatter' as const,
+        name: `_halo_${cluster}`,
+        data: [[cx, cy]],
+        symbolSize: 60,
+        itemStyle: { color: `${color}10`, borderColor: 'transparent' },
+        silent: true,
+        z: 0,
+        animation: false,
+      });
+    }
+
+    // ---- Main data points ----
     for (const [cluster, label] of Object.entries(clusterLabels)) {
       const color = clusterColors[cluster];
       const clusterDocs = documents.filter((d) => d.cluster === cluster);
@@ -48,28 +73,24 @@ export default function VectorSpace({ documents, searchQuery, searchResults, sel
         const isNearby = nearbyIds.has(doc.id);
         const isResult = resultIds.has(doc.id);
         const isDimmed = (hasQuery || selectedDoc) && !isSelected && !isNearby && !isResult;
-
-        // Position with animation
         const seed = parseFloat(doc.id.slice(3)) * 1.3;
-        let dx = 0;
-        let dy = 0;
 
+        // Position animation
+        let dx = 0, dy = 0;
         if (isSelected) {
-          // Shake effect
-          dx = Math.sin(frame * 30 + seed) * 0.008 + Math.cos(frame * 45) * 0.006;
-          dy = Math.cos(frame * 30 + seed) * 0.008 + Math.sin(frame * 42) * 0.006;
+          dx = Math.sin(frame * 0.5 + seed) * 0.01 + Math.cos(frame * 0.7) * 0.008;
+          dy = Math.cos(frame * 0.5 + seed) * 0.01 + Math.sin(frame * 0.65) * 0.008;
         } else {
-          // Gentle orbit
-          dx = Math.cos(frame * 0.6 + seed) * 0.003;
-          dy = Math.sin(frame * 0.6 + seed) * 0.003;
+          dx = Math.cos(frame * 0.025 + seed) * 0.002;
+          dy = Math.sin(frame * 0.025 + seed) * 0.002;
         }
 
         let size: number;
-        if (isSelected) size = 26;
-        else if (isNearby) size = 16;
-        else if (isResult) size = 13;
-        else if (isDimmed) size = 4;
-        else size = 8;
+        if (isSelected) size = 24;
+        else if (isNearby) size = 15;
+        else if (isResult) size = 12;
+        else if (isDimmed) size = 3;
+        else size = 7;
 
         data.push([
           doc.vector[0] + dx,
@@ -79,6 +100,7 @@ export default function VectorSpace({ documents, searchQuery, searchResults, sel
           doc.category,
           doc.author,
           size,
+          isSelected ? 1 : isNearby ? 2 : isResult ? 3 : 0,
         ]);
       }
 
@@ -86,53 +108,40 @@ export default function VectorSpace({ documents, searchQuery, searchResults, sel
         name: label,
         type: 'scatter' as const,
         data,
-        symbolSize: (val: unknown) => {
-          const arr = val as (string | number)[];
-          return arr[6] as number;
-        },
+        symbolSize: (val: unknown) => (val as (string | number)[])[6] as number,
         itemStyle: {
           color,
           borderColor: '#fff',
           borderWidth: 0,
-          shadowBlur: 6,
+          shadowBlur: 8,
           shadowColor: color,
-          opacity: 0.75,
+          opacity: 0.8,
         },
         emphasis: {
-          scale: 2.2,
-          itemStyle: {
-            shadowBlur: 24,
-            borderWidth: 2,
-            borderColor: '#fff',
-          },
+          scale: 2,
+          itemStyle: { shadowBlur: 20, borderWidth: 2, borderColor: '#fff', opacity: 1 },
         },
         z: 2,
       });
     }
 
-    // Connection lines: selected → nearby
-    if (selectedDoc) {
+    // ---- Connection lines: selected → nearby (with animated flow) ----
+    if (selectedDoc && nearbyDocs.length > 0) {
+      const selColor = clusterColors[selectedDoc.cluster] || '#D4AF37';
       for (const nd of nearbyDocs) {
         series.push({
           type: 'lines' as const,
           coordinateSystem: 'cartesian2d',
           polyline: false,
-          data: [{
-            coords: [[selectedDoc.vector[0], selectedDoc.vector[1]], [nd.vector[0], nd.vector[1]]],
-          }],
-          lineStyle: {
-            color: clusterColors[selectedDoc.cluster] || '#D4AF37',
-            width: 1.2,
-            opacity: 0.55,
-            curveness: 0.15,
-          },
+          data: [{ coords: [[selectedDoc.vector[0], selectedDoc.vector[1]], [nd.vector[0], nd.vector[1]]] }],
+          lineStyle: { color: selColor, width: 1, opacity: 0.45, curveness: 0.2 },
           effect: {
             show: true,
-            period: 2.5,
-            trailLength: 0.3,
+            period: 3,
+            trailLength: 0.25,
             symbol: 'circle',
-            symbolSize: 3,
-            color: clusterColors[selectedDoc.cluster] || '#D4AF37',
+            symbolSize: 2.5,
+            color: selColor,
           },
           z: 3,
           silent: true,
@@ -141,26 +150,26 @@ export default function VectorSpace({ documents, searchQuery, searchResults, sel
       }
     }
 
-    // Search query point
+    // ---- Search query anchor ----
     if (hasQuery) {
       series.push({
-        name: '检索向量',
+        name: '检索锚点',
         type: 'effectScatter' as const,
         data: [[qx, qy]],
-        symbolSize: 18,
-        rippleEffect: { brushType: 'stroke', scale: 4.5, period: 2.5 },
-        itemStyle: { color: '#ffffff', shadowBlur: 20, shadowColor: '#D4AF37' },
-        z: 4,
+        symbolSize: 16,
+        rippleEffect: { brushType: 'stroke', scale: 5, period: 3 },
+        itemStyle: { color: '#ffffff', shadowBlur: 24, shadowColor: '#D4AF37' },
+        z: 5,
       });
 
-      // Query → result connections
+      // Faint query→result guides
       for (const r of searchResults.slice(0, 5)) {
         series.push({
           type: 'lines' as const,
           coordinateSystem: 'cartesian2d',
           polyline: false,
           data: [{ coords: [[qx, qy], [r.vector[0], r.vector[1]]] }],
-          lineStyle: { color: '#D4AF37', width: 0.5, opacity: 0.25, type: 'dashed' as const },
+          lineStyle: { color: '#D4AF37', width: 0.4, opacity: 0.18, type: 'dashed' as const },
           z: 1,
           silent: true,
           animation: false,
@@ -168,53 +177,50 @@ export default function VectorSpace({ documents, searchQuery, searchResults, sel
       }
     }
 
-    // Cluster centroids for labels
-    const centroids: Record<string, [number, number]> = {};
-    for (const cluster of Object.keys(clusterLabels)) {
-      const docs = documents.filter((d) => d.cluster === cluster);
-      if (docs.length === 0) continue;
-      const cx = docs.reduce((s, d) => s + d.vector[0], 0) / docs.length;
-      const cy = docs.reduce((s, d) => s + d.vector[1], 0) / docs.length;
-      centroids[cluster] = [cx, cy - 0.05];
-    }
+    // ---- Cluster labels (graphic) ----
+    const graphic: echarts.GraphicComponentOption[] = Object.entries(clusterCentroids).map(([cluster, [cx, cy]]) => ({
+      type: 'text' as const,
+      left: `${cx * 100}%`,
+      top: `${(cy - 0.04) * 100}%`,
+      style: {
+        text: clusterLabels[cluster] || cluster,
+        fill: clusterColors[cluster],
+        fontSize: 9,
+        fontWeight: 'bold' as const,
+        opacity: 0.4,
+        fontFamily: 'system-ui, sans-serif',
+        textShadowColor: clusterColors[cluster],
+        textShadowBlur: 4,
+      },
+      z: 7,
+    }));
 
     inst.setOption({
       backgroundColor: 'transparent',
       tooltip: {
         trigger: 'item',
-        backgroundColor: 'rgba(10, 14, 20, 0.95)',
-        borderColor: (() => selectedDoc ? clusterColors[selectedDoc.cluster] || '#D4AF37' : '#1E2836')(),
+        backgroundColor: 'rgba(6, 10, 16, 0.96)',
+        borderColor: selectedDoc ? (clusterColors[selectedDoc.cluster] || '#D4AF37') : '#1E2836',
         borderWidth: 1,
         padding: [12, 14],
-        extraCssText: 'border-radius: 12px; backdrop-filter: blur(12px);',
+        extraCssText: 'border-radius: 12px; backdrop-filter: blur(16px);',
         textStyle: { color: '#E0E6ED', fontSize: 12 },
         formatter: (params: unknown) => {
           const p = params as { data?: (string | number)[]; seriesName?: string };
-          if (!p.data || !Array.isArray(p.data) || p.data.length < 4) return '';
-          const title = p.data[2];
-          const cat = p.data[4];
-          const author = p.data[5];
-          return `<div style="max-width:220px"><strong style="font-size:13px;color:#E0E6ED">${title}</strong><br/><span style="color:${clusterColors[(p.seriesName || '').toLowerCase()] || '#8B95A5'};font-size:11px">${cat}</span><br/><span style="color:#8B95A5;font-size:10px">作者: ${author}</span></div>`;
+          if (!p.data || !Array.isArray(p.data) || p.data.length < 5) return '';
+          return [
+            `<strong style="font-size:13px;color:#E0E6ED">${p.data[2]}</strong>`,
+            `<span style="color:${clusterColors[p.data[4] as string] || '#8B95A5'};font-size:11px">${p.data[4]}</span>`,
+            `<span style="color:#8B95A5;font-size:10px">${p.data[5]}</span>`,
+          ].join('<br/>');
         },
       },
-      grid: { top: 8, right: 8, bottom: 8, left: 8 },
-      xAxis: { type: 'value' as const, min: -0.02, max: 1.02, show: false, animation: false },
-      yAxis: { type: 'value' as const, min: -0.02, max: 1.02, show: false, animation: false },
+      grid: { top: 4, right: 4, bottom: 4, left: 4 },
+      xAxis: { type: 'value', min: 0, max: 1, show: false, animation: false },
+      yAxis: { type: 'value', min: 0, max: 1, show: false, animation: false },
       series,
-      graphic: Object.entries(centroids).map(([cluster, [cx, cy]]) => ({
-        type: 'text' as const,
-        left: `${cx * 100}%`,
-        top: `${cy * 100}%`,
-        style: {
-          text: (clusterLabels[cluster] || cluster).slice(0, 2),
-          fill: clusterColors[cluster],
-          fontSize: 9,
-          fontWeight: 'bold',
-          opacity: 0.45,
-        },
-        z: 8,
-      })),
-      animationDuration: 400,
+      graphic,
+      animationDuration: 350,
       animationEasing: 'cubicOut',
     }, true);
 
@@ -228,17 +234,14 @@ export default function VectorSpace({ documents, searchQuery, searchResults, sel
         if (doc) {
           if (selectedDoc?.id === doc.id) {
             onSelectDoc(null);
+            playClick();
           } else {
             onSelectDoc(doc);
             playSearchResult();
           }
         }
       } else {
-        // Clicked empty space → deselect
-        if (selectedDoc) {
-          onSelectDoc(null);
-          playClick();
-        }
+        if (selectedDoc) { onSelectDoc(null); playClick(); }
       }
     });
 
@@ -248,67 +251,79 @@ export default function VectorSpace({ documents, searchQuery, searchResults, sel
   }, [documents, searchQuery, searchResults, selectedDoc, nearbyDocs, nearbyIds, resultIds, hasQuery, frame, onSelectDoc]);
 
   return (
-    <div className="relative">
-      <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 0, opacity: 0.04 }}>
+    <div className="relative select-none">
+      {/* Premium background */}
+      <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 0 }}>
         <defs>
-          <pattern id="grid-dots" width="20" height="20" patternUnits="userSpaceOnUse">
-            <circle cx="10" cy="10" r="0.5" fill="#D4AF37" />
+          {/* Micro-dot grid */}
+          <pattern id="v-dots" width="16" height="16" patternUnits="userSpaceOnUse">
+            <circle cx="8" cy="8" r="0.35" fill="#D4AF37" opacity="0.12" />
           </pattern>
-          <radialGradient id="bg-glow-1" cx="30%" cy="40%" r="35%">
-            <stop offset="0%" stopColor="#4FC3F7" stopOpacity="0.6" />
+          {/* Soft ambient lighting */}
+          <radialGradient id="v-glow-blue" cx="25%" cy="35%" r="40%">
+            <stop offset="0%" stopColor="#4FC3F7" stopOpacity="0.08" />
             <stop offset="100%" stopColor="#4FC3F7" stopOpacity="0" />
           </radialGradient>
-          <radialGradient id="bg-glow-2" cx="70%" cy="60%" r="30%">
-            <stop offset="0%" stopColor="#D4AF37" stopOpacity="0.4" />
+          <radialGradient id="v-glow-gold" cx="75%" cy="65%" r="35%">
+            <stop offset="0%" stopColor="#D4AF37" stopOpacity="0.06" />
             <stop offset="100%" stopColor="#D4AF37" stopOpacity="0" />
           </radialGradient>
+          <radialGradient id="v-vignette" cx="50%" cy="50%" r="60%">
+            <stop offset="0%" stopColor="transparent" />
+            <stop offset="100%" stopColor="#0A0E14" stopOpacity="0.25" />
+          </radialGradient>
         </defs>
-        <rect width="100%" height="100%" fill="url(#grid-dots)" />
-        <rect width="100%" height="100%" fill="url(#bg-glow-1)" />
-        <rect width="100%" height="100%" fill="url(#bg-glow-2)" />
+        <rect width="100%" height="100%" fill="url(#v-dots)" />
+        <rect width="100%" height="100%" fill="url(#v-glow-blue)" />
+        <rect width="100%" height="100%" fill="url(#v-glow-gold)" />
+        <rect width="100%" height="100%" fill="url(#v-vignette)" />
       </svg>
 
+      {/* Header */}
       <div className="flex items-center justify-between mb-1 relative z-10">
-        <span className="text-[10px] text-text-secondary/70">
-          {documents.length} 文档 · 5 知识簇 · t-SNE 投影
+        <span className="text-[10px] text-text-secondary/60 font-medium tracking-wide">
+          {documents.length} DOCUMENTS · 5 CLUSTERS · t-SNE PROJECTION
         </span>
         {selectedDoc && (
-          <span className="text-[10px] text-diamond-gold flex items-center gap-1">
+          <span className="text-[10px] text-diamond-gold flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-diamond-gold animate-pulse" />
-            已选中: {selectedDoc.title.slice(0, 16)}...
+            {selectedDoc.title.slice(0, 20)}...
             <button
               onClick={(e) => { e.stopPropagation(); onSelectDoc(null); }}
-              className="ml-1 text-text-secondary hover:text-text-primary"
+              className="ml-1 px-1.5 py-0.5 rounded text-[9px] text-text-secondary/50 hover:text-text-primary hover:bg-surface-border transition-colors"
             >
-              ✕
+              ESC
             </button>
           </span>
         )}
       </div>
 
-      <div ref={chartRef} className="w-full h-[320px] relative z-[1]" />
+      {/* Chart */}
+      <div ref={chartRef} className="w-full h-[330px] relative z-[1]" />
 
-      {/* Bottom legend */}
-      <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1 relative z-10">
-        {Object.entries(clusterColors).map(([key, color]) => (
-          <button
-            key={key}
-            className="flex items-center gap-1 group"
-            onClick={() => {
-              const firstDoc = documents.find((d) => d.cluster === key);
-              if (firstDoc) onSelectDoc(firstDoc);
-            }}
-          >
-            <span
-              className="w-2 h-2 rounded-full transition-transform group-hover:scale-150"
-              style={{ backgroundColor: color, boxShadow: `0 0 4px ${color}` }}
-            />
-            <span className="text-[9px] text-text-secondary/60 group-hover:text-text-secondary transition-colors">
-              {clusterLabels[key]}
-            </span>
-          </button>
-        ))}
-        <span className="text-[9px] text-text-secondary/40 ml-2">点击节点查看关联</span>
+      {/* Legend + hint */}
+      <div className="flex items-center justify-between mt-1 relative z-10">
+        <div className="flex flex-wrap gap-x-3 gap-y-0.5">
+          {Object.entries(clusterColors).map(([key, color]) => (
+            <button
+              key={key}
+              onClick={() => {
+                const doc = documents.find((d) => d.cluster === key);
+                if (doc) onSelectDoc(doc);
+              }}
+              className="flex items-center gap-1.5 group"
+            >
+              <span
+                className="w-2 h-2 rounded-full transition-transform duration-150 group-hover:scale-[1.8]"
+                style={{ backgroundColor: color, boxShadow: `0 0 5px ${color}60` }}
+              />
+              <span className="text-[9px] text-text-secondary/50 group-hover:text-text-secondary/80 transition-colors">
+                {clusterLabels[key]}
+              </span>
+            </button>
+          ))}
+        </div>
+        <span className="text-[9px] text-text-secondary/30">click node · see links</span>
       </div>
     </div>
   );
