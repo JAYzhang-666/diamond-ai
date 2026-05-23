@@ -60,10 +60,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
             setEvents((evts) => [evt, ...evts].slice(0, 50));
             if (newM.status === 'abnormal') {
               const toastMsg = `${newM.name} 精度异常：${newM.precision}μm`;
-              setToasts((ts) => [
-                { id: `toast-${Date.now()}`, message: toastMsg, type: 'error' },
-                ...ts,
-              ].slice(0, 5));
+              const newToast: Toast = { id: `toast-${Date.now()}`, message: toastMsg, type: 'error' };
+              setToasts((ts) => [newToast, ...ts].slice(0, 5));
             }
           }
           prevStatusRef.current.set(newM.id, newM.status);

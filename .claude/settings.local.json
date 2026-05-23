@@ -10,7 +10,8 @@
       "Bash(break)",
       "Bash(git rm *)",
       "Bash(npx tsc *)",
-      "Bash(git *)"
+      "Bash(git *)",
+      "Bash(npx vite *)"
     ]
   }
 }

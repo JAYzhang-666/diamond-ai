@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import MetricCard from '../../components/ui/MetricCard';
 import { CheckCircle2, TrendingUp, TrendingDown, BarChart3 } from 'lucide-react';
 
