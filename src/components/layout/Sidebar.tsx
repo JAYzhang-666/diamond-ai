@@ -3,17 +3,22 @@ import {
   LayoutDashboard,
   FileText,
   MessageSquare,
+  Database,
+  BookOpen,
   ChevronLeft,
   ChevronRight,
   Diamond,
 } from 'lucide-react';
 import { useAppContext } from '../../hooks/useAppContext';
 import type { TabKey } from '../../data/types';
+import { playTabSwitch } from '../../utils/sounds';
 
 const tabs: { key: TabKey; label: string; icon: typeof LayoutDashboard }[] = [
   { key: 'dashboard', label: '实时监控', icon: LayoutDashboard },
   { key: 'report', label: 'AI 日报', icon: FileText },
   { key: 'assistant', label: '智能问答', icon: MessageSquare },
+  { key: 'knowledge', label: '知识库', icon: Database },
+  { key: 'library', label: '文献库', icon: BookOpen },
 ];
 
 export default function Sidebar() {
@@ -53,7 +58,7 @@ export default function Sidebar() {
           return (
             <button
               key={key}
-              onClick={() => setCurrentTab(key)}
+              onClick={() => { setCurrentTab(key); playTabSwitch(); }}
               className={`w-full flex items-center gap-3 px-3 py-3 rounded-lg transition-all duration-200 group relative ${
                 isActive
                   ? 'bg-diamond-gold/10 text-diamond-gold tab-active-glow'

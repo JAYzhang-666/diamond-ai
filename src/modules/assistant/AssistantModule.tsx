@@ -6,6 +6,7 @@ import QuickQuestions from './QuickQuestions';
 import ChatInput from './ChatInput';
 import { qaEntries, getInlineChartData } from '../../data';
 import type { ChatMessage } from '../../data/types';
+import { playMessageSent, playSearchResult } from '../../utils/sounds';
 
 export default function AssistantModule() {
   const { machines } = useAppContext();
@@ -49,6 +50,7 @@ export default function AssistantModule() {
       };
       setMessages((prev) => [...prev, userMsg]);
       setIsTyping(true);
+      playMessageSent();
 
       const delay = 800 + Math.random() * 700;
       setTimeout(() => {
@@ -64,6 +66,7 @@ export default function AssistantModule() {
         };
         setMessages((prev) => [...prev, aiMsg]);
         setIsTyping(false);
+        playSearchResult();
       }, delay);
     },
     [findAnswer, machines]

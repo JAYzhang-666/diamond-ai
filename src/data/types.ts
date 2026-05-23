@@ -88,6 +88,41 @@ export interface QAEntry {
   hasChart?: boolean;
 }
 
+// ========== 知识库相关 ==========
+export interface KBDocument {
+  id: string;
+  title: string;
+  category: string;
+  updatedAt: string;
+}
+
+export interface VectorPoint {
+  id: string;
+  x: number;
+  y: number;
+  cluster: string;
+  title: string;
+  category: string;
+}
+
+// ========== 文献库相关 ==========
+export interface LibraryDocument {
+  id: string;
+  title: string;
+  authors: string[];
+  abstract: string;
+  keywords: string[];
+  category: LibraryCategory;
+  publishDate: string;
+  journal?: string;
+  doi?: string;
+  pages: number;
+  downloads: number;
+  fileType: 'pdf' | 'docx' | 'caj';
+}
+
+export type LibraryCategory = 'crystal_growth' | 'material_science' | 'precision_machining' | 'quality_control' | 'equipment_design' | 'process_optimization';
+
 // ========== 全局状态 ==========
-export type TabKey = 'dashboard' | 'report' | 'assistant';
+export type TabKey = 'dashboard' | 'report' | 'assistant' | 'knowledge' | 'library';
 export type DisplayMode = 'dashboard' | 'desktop';

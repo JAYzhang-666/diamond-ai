@@ -1,6 +1,7 @@
 import { createContext, useState, useCallback, useRef, useEffect, type ReactNode } from 'react';
 import type { Machine, MachineEvent, DailyReport, TabKey, DisplayMode } from '../data/types';
 import { createInitialMachines, fluctuateMachine, createInitialReports, generateEvent, createInitialEvents } from '../data';
+import { playAlert, playCritical } from '../utils/sounds';
 
 interface AppState {
   machines: Machine[];
@@ -59,9 +60,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
             const evt = generateEvent(newM.id, newM.name, eventType as Parameters<typeof generateEvent>[2], newM.precision);
             setEvents((evts) => [evt, ...evts].slice(0, 50));
             if (newM.status === 'abnormal') {
+              playCritical();
               const toastMsg = `${newM.name} 精度异常：${newM.precision}μm`;
               const newToast: Toast = { id: `toast-${Date.now()}`, message: toastMsg, type: 'error' };
               setToasts((ts) => [newToast, ...ts].slice(0, 5));
+            } else if (newM.status === 'warning') {
+              playAlert();
             }
           }
           prevStatusRef.current.set(newM.id, newM.status);
