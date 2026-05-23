@@ -46,6 +46,18 @@ const docTemplates: Omit<KBDocumentExt, 'id' | 'title' | 'content' | 'updatedAt'
   { category: '质量标准', author: '张工', fileSize: '2.5 MB', vector: [0.58, 0.88], cluster: 'quality' },
   { category: '质量标准', author: '李工', fileSize: '4.0 MB', vector: [0.65, 0.95], cluster: 'quality' },
   { category: '质量标准', author: '王工', fileSize: '1.3 MB', vector: [0.55, 0.87], cluster: 'quality' },
+  // Diamond-specific documents
+  { category: '技术规范', author: '张工', fileSize: '5.2 MB', vector: [0.13, 0.79], cluster: 'technical' },
+  { category: '技术规范', author: '陈工', fileSize: '3.7 MB', vector: [0.16, 0.81], cluster: 'technical' },
+  { category: '操作手册', author: '刘工', fileSize: '2.8 MB', vector: [0.46, 0.56], cluster: 'operation' },
+  { category: '操作手册', author: '陈工', fileSize: '4.5 MB', vector: [0.49, 0.59], cluster: 'operation' },
+  { category: '维护记录', author: '刘工', fileSize: '1.7 MB', vector: [0.77, 0.31], cluster: 'maintenance' },
+  { category: '维护记录', author: '陈工', fileSize: '2.1 MB', vector: [0.79, 0.34], cluster: 'maintenance' },
+  { category: '研发资料', author: '陈工', fileSize: '11.3 MB', vector: [0.31, 0.17], cluster: 'research' },
+  { category: '研发资料', author: '刘工', fileSize: '6.8 MB', vector: [0.34, 0.19], cluster: 'research' },
+  { category: '研发资料', author: '周工', fileSize: '8.5 MB', vector: [0.29, 0.13], cluster: 'research' },
+  { category: '质量标准', author: '陈工', fileSize: '2.3 MB', vector: [0.61, 0.91], cluster: 'quality' },
+  { category: '质量标准', author: '刘工', fileSize: '3.6 MB', vector: [0.64, 0.94], cluster: 'quality' },
 ];
 
 const titles: Record<string, string[]> = {
@@ -57,6 +69,9 @@ const titles: Record<string, string[]> = {
     '液压系统调试技术规范',
     '冷却液循环系统设计标准',
     '超精密磨削工艺参数表',
+    'HPHT 六面顶压机操作技术规范',
+    '金刚石晶体定向切割精度标准',
+    '激光刻蚀金刚石微槽工艺规范',
   ],
   operation: [
     'HF-3000 型机床操作手册',
@@ -65,6 +80,8 @@ const titles: Record<string, string[]> = {
     '精密研磨工序标准操作流程',
     '设备启停标准作业程序',
     '紧急停机与故障处理预案',
+    '人造钻石抛光工序作业指导书',
+    '金刚石分选与分级操作规范',
   ],
   maintenance: [
     '#07 机床主轴检修报告 2026-05',
@@ -72,6 +89,8 @@ const titles: Record<string, string[]> = {
     '切削液更换与系统清洗记录',
     'HF-2000 系列振动异常分析',
     '月度精度校准汇总表',
+    '金刚石合成腔体维护手册',
+    'CVD 设备等离子体炬更换记录',
   ],
   research: [
     '人造钻石晶种定向生长研究',
@@ -80,6 +99,9 @@ const titles: Record<string, string[]> = {
     '高温高压合成工艺改进方案',
     '大尺寸单晶生长速率分析',
     '新型触媒材料应用研究报告',
+    'IIa 型无色钻石生长条件探索',
+    '金刚石氮空位色心量子特性研究',
+    '纳米金刚石在生物医学中的应用前景',
   ],
   quality: [
     '金刚石微粉粒度检测标准',
@@ -87,6 +109,8 @@ const titles: Record<string, string[]> = {
     '工业金刚石强度检验规程',
     '产品出货质量检验报告模板',
     'ISO 9001 质量管理体系文件',
+    '宝石级钻石 4C 分级内部标准',
+    '金刚石拉曼光谱纯度检测方法',
   ],
 };
 
