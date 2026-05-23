@@ -66,7 +66,7 @@ export default function KnowledgeModule() {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -8 }}
       transition={{ duration: 0.3, ease: 'easeOut' }}
-      className="p-6 flex gap-6 h-[calc(100vh-56px)]"
+      className="p-6 flex gap-6 h-[calc(100vh-56px)] overflow-hidden"
     >
       {/* 左侧：向量空间 + 搜索 + 结果 */}
       <div className="flex-1 flex flex-col gap-5">

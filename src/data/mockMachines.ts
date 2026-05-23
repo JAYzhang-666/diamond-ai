@@ -45,15 +45,20 @@ export function createInitialMachines(): Machine[] {
 }
 
 export function fluctuateMachine(machine: Machine): Machine {
-  const delta = +(Math.random() - 0.5) * 1.4;
+  // Much smaller delta — status changes are rare, demo-friendly
+  const delta = +(Math.random() - 0.5) * 0.6;
   const newPrecision = +(machine.precision + delta).toFixed(1);
-  const newTemp = +(machine.temperature + (Math.random() - 0.5) * 1.0).toFixed(1);
-  const newVib = +(machine.vibration + (Math.random() - 0.5) * 0.3).toFixed(1);
+  const newTemp = +(machine.temperature + (Math.random() - 0.5) * 0.4).toFixed(1);
+  const newVib = +(machine.vibration + (Math.random() - 0.5) * 0.12).toFixed(1);
 
+  // Hysteresis: require stronger evidence to change status
   let newStatus: Machine['status'] = machine.status;
-  if (newPrecision > 8) newStatus = 'abnormal';
-  else if (newPrecision > 5) newStatus = 'warning';
-  else newStatus = 'normal';
+  if (newPrecision > 8.2) newStatus = 'abnormal';
+  else if (newPrecision > 5.2 && machine.status === 'normal') newStatus = 'warning';
+  else if (newPrecision > 8.5 && machine.status === 'warning') newStatus = 'abnormal';
+  else if (newPrecision < 4.8 && machine.status === 'warning') newStatus = 'normal';
+  else if (newPrecision < 7.5 && machine.status === 'abnormal') newStatus = 'warning';
+  else newStatus = machine.status;
 
   const newHistory = [
     ...machine.history.slice(1),

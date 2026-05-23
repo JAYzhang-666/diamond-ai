@@ -1,4 +1,6 @@
 let audioCtx: AudioContext | null = null;
+const cooldowns = new Map<string, number>();
+const COOLDOWN_MS = 30000; // 30s between same sound type
 
 function getCtx(): AudioContext {
   if (!audioCtx) {
@@ -11,7 +13,7 @@ function playTone(
   frequency: number,
   duration: number,
   type: OscillatorType = 'sine',
-  volume: number = 0.08,
+  volume: number = 0.03,
   rampDown: boolean = true
 ) {
   try {
@@ -33,67 +35,76 @@ function playTone(
   }
 }
 
-/** Tab/UI click */
+function canPlay(key: string): boolean {
+  const last = cooldowns.get(key) ?? 0;
+  if (Date.now() - last < COOLDOWN_MS) return false;
+  cooldowns.set(key, Date.now());
+  return true;
+}
+
+/** Tab/UI click — subtle tick */
 export function playClick() {
-  playTone(800, 0.06, 'sine', 0.04);
+  playTone(1000, 0.04, 'sine', 0.025);
 }
 
-/** Tab switch */
+/** Tab switch — gentle two-tone */
 export function playTabSwitch() {
-  playTone(600, 0.08, 'sine', 0.05);
-  setTimeout(() => playTone(900, 0.06, 'sine', 0.04), 40);
+  playTone(800, 0.06, 'sine', 0.03);
+  setTimeout(() => playTone(1000, 0.05, 'sine', 0.025), 35);
 }
 
-/** Alert / warning toast */
+/** Alert / warning toast — soft bell-like, cooldown 30s */
 export function playAlert() {
-  playTone(440, 0.12, 'square', 0.06);
-  setTimeout(() => playTone(660, 0.15, 'square', 0.06), 100);
+  if (!canPlay('alert')) return;
+  playTone(660, 0.1, 'sine', 0.035);
+  setTimeout(() => playTone(880, 0.12, 'sine', 0.03), 80);
 }
 
-/** Critical / error */
+/** Critical / error — muted pulse, cooldown 30s */
 export function playCritical() {
-  playTone(200, 0.2, 'sawtooth', 0.07);
-  setTimeout(() => playTone(150, 0.25, 'sawtooth', 0.07), 150);
+  if (!canPlay('critical')) return;
+  playTone(330, 0.15, 'sine', 0.04);
+  setTimeout(() => playTone(440, 0.18, 'sine', 0.04), 120);
 }
 
-/** AI typing tick */
+/** AI typing tick — barely audible */
 export function playTypingTick() {
-  playTone(1000, 0.02, 'sine', 0.02, false);
+  playTone(1200, 0.015, 'sine', 0.012, false);
 }
 
-/** Upload success chime */
+/** Upload success — soft ascending chime */
 export function playUploadSuccess() {
-  playTone(523, 0.1, 'sine', 0.06);
-  setTimeout(() => playTone(659, 0.1, 'sine', 0.06), 80);
-  setTimeout(() => playTone(784, 0.15, 'sine', 0.07), 160);
+  playTone(523, 0.08, 'sine', 0.035);
+  setTimeout(() => playTone(659, 0.08, 'sine', 0.035), 70);
+  setTimeout(() => playTone(784, 0.12, 'sine', 0.04), 140);
 }
 
-/** Message sent whoosh */
+/** Message sent — gentle whoosh */
 export function playMessageSent() {
-  playTone(300, 0.1, 'sine', 0.03);
-  setTimeout(() => playTone(500, 0.08, 'sine', 0.04), 50);
-  setTimeout(() => playTone(700, 0.06, 'sine', 0.03), 100);
+  playTone(400, 0.07, 'sine', 0.02);
+  setTimeout(() => playTone(600, 0.06, 'sine', 0.025), 40);
+  setTimeout(() => playTone(800, 0.05, 'sine', 0.02), 80);
 }
 
-/** Search result found */
+/** Search result — soft confirm */
 export function playSearchResult() {
-  playTone(400, 0.06, 'sine', 0.03);
-  setTimeout(() => playTone(600, 0.06, 'sine', 0.03), 50);
-  setTimeout(() => playTone(800, 0.08, 'sine', 0.04), 100);
+  playTone(500, 0.05, 'sine', 0.02);
+  setTimeout(() => playTone(700, 0.05, 'sine', 0.02), 40);
+  setTimeout(() => playTone(900, 0.06, 'sine', 0.025), 80);
 }
 
-/** Notification ping */
+/** Notification ping — subtle */
 export function playNotification() {
-  playTone(880, 0.08, 'sine', 0.05);
-  setTimeout(() => playTone(1100, 0.1, 'sine', 0.06), 70);
+  playTone(880, 0.06, 'sine', 0.03);
+  setTimeout(() => playTone(1100, 0.07, 'sine', 0.035), 50);
 }
 
 /** Hover subtle */
 export function playHover() {
-  playTone(1200, 0.03, 'sine', 0.02, false);
+  playTone(1400, 0.02, 'sine', 0.015, false);
 }
 
-/** Error buzz */
+/** Error buzz — softer */
 export function playError() {
-  playTone(100, 0.25, 'square', 0.05);
+  playTone(150, 0.2, 'sine', 0.035);
 }
