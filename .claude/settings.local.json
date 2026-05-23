@@ -11,7 +11,9 @@
       "Bash(git rm *)",
       "Bash(npx tsc *)",
       "Bash(git *)",
-      "Bash(npx vite *)"
+      "Bash(npx vite *)",
+      "Bash(gh auth *)",
+      "Bash(gh-pages *)"
     ]
   }
 }
